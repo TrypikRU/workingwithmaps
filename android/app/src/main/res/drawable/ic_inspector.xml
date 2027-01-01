@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="1692"
+    android:viewportHeight="1692">
+    <!-- Прозрачные вырезы галочки и метки сохраняются в тематической иконке. -->
+    <group android:translateX="220" android:translateY="211">
+        <path
+            android:fillColor="#0B1D41"
+            android:fillType="evenOdd"
+            android:pathData="
+                M303,548
+                C305,423 357,325 451,263
+                L418,404 C411,434 455,444 463,413
+                L517,219 Q518,212 527,209
+                Q626,176 724,209 Q733,212 735,219
+                L788,413 C797,444 840,434 834,404
+                L801,263 C894,326 946,423 948,548
+                Q996,569 1022,590 C1043,609 1043,644 1008,642
+                Q626,602 244,642 C208,644 209,609 230,590
+                Q256,569 303,548 Z
+                M499,470 L541,428 L593,479 L718,352 L754,388 L587,558 Z" />
+        <path
+            android:fillColor="#0B1D41"
+            android:fillType="evenOdd"
+            android:pathData="
+                M339,669 Q626,641 913,669
+                C900,732 874,776 833,830
+                L643,1069 Q626,1086 608,1069
+                L418,830 C377,776 352,732 339,669 Z
+                M532,791 A92,92 0,1 0,716 791 A92,92 0,1 0,532 791 Z" />
+    </group>
+</vector>

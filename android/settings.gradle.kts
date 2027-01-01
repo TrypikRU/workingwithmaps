@@ -8,7 +8,16 @@ pluginManagement {
             flutterSdkPath
         }
 
-    includeBuild("$flutterSdkPath/packages/flutter_tools/gradle")
+    val flutterGradle = file("$flutterSdkPath/packages/flutter_tools/gradle")
+    val versionFile = file("$flutterSdkPath/bin/cache/flutter.version.json")
+    val pinnedFlutter = Regex(""""frameworkVersion"\s*:\s*"3\.50\.4"""")
+    if (versionFile.isFile && pinnedFlutter.containsMatchIn(versionFile.readText())) {
+        settings.extra["flutterGradleSource"] = flutterGradle
+        settings.apply(from = "gradle/flutter-compat.settings.gradle.kts")
+        includeBuild(".gradle/flutter-compat/gradle")
+    } else {
+        includeBuild(flutterGradle)
+    }
 
     repositories {
         google()
@@ -19,10 +28,9 @@ pluginManagement {
 
 plugins {
     id("dev.flutter.flutter-plugin-loader") version "1.0.0"
-    id("com.android.application") version "9.0.1" apply false
-    // Выбираем компилятор новее Kotlin 2.2.10, встроенного в AGP 9.0.
-    // apply false сохраняет компиляцию через встроенную реализацию Kotlin в AGP.
-    id("org.jetbrains.kotlin.android") version "2.3.20" apply false
+    id("com.android.application") version "9.5.3" apply false
+    // Kotlin встроен в AGP. Обновляем компилятор без применения отдельного плагина.
+    id("org.jetbrains.kotlin.android") version "2.4.21" apply false
 }
 
 include(":app")

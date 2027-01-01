@@ -11,7 +11,7 @@ SyncEngine отправляет изменения, а интерфейс про
 Установите .NET 10 SDK. Из корня репозитория:
 
 ```powershell
-dotnet restore backend/FieldInspector.Api
+dotnet restore backend/FieldInspector.Api --locked-mode
 dotnet run --project backend/FieldInspector.Api --launch-profile http
 ```
 
@@ -27,7 +27,14 @@ SQLite создаётся в backend/FieldInspector.Api/Data/field-inspector.sql
 Пять объектов с теми же идентификаторами demo-*, что во Flutter, добавляются только
 в пустую таблицу. При запуске создаётся тестовый обход на текущий день UTC,
 если его ещё нет. После смены дня перезапустите API для нового обхода.
-Посещения и точки сохраняются. Storage:Path задаёт другую БД:
+Посещения и точки сохраняются. При обновлении старой базы сервер переносит
+демообъекты в Сыктывкар, только если адрес и обе координаты совпадают с
+исходными московскими значениями. У перенесённых объектов растёт `ServerVersion`.
+
+Для интеграционных тестов запустите API с отдельной базой. Если основной
+экземпляр уже слушает порт 5080, сначала остановите его. Путь `Storage:Path`
+отсчитывается от каталога `backend/FieldInspector.Api`, поэтому файл тестовой
+базы в этом примере окажется в `backend/.tmp/test.sqlite`.
 
 ```powershell
 dotnet run --project backend/FieldInspector.Api --launch-profile http -- --Storage:Path ../.tmp/test.sqlite
@@ -181,14 +188,20 @@ flutter run --debug -d <идентификатор-устройства> --dart-
 
 ## Контракты и ручная проверка
 
-JSON использует camelCase, перечисления - строки.
-Время передаётся в ISO 8601 с UTC или явным смещением.
+Имена полей JSON записываются в camelCase. Передавайте значения перечислений
+строками, а время в ISO 8601 с UTC или явным смещением. Сервер возвращает HTTP 400,
+если в запросе пропущено обязательное поле, например координата или статус
+посещения. При создании посещения можно опустить `routeId` и `serverVersion`,
+а у точки маршрута можно опустить `speed`. По умолчанию эти поля равны `null`.
 
 | Метод API | Ответ или назначение |
 | --- | --- |
 | GET /objects | Объекты: id, name, address, latitude, longitude, status, priority, updatedAt, serverVersion |
+| GET /objects/{id} | Текущая версия объекта или 404, если объект не найден |
+| PATCH /objects/{id} | Обновление с проверкой версии и заголовком `Idempotency-Key` |
 | GET /routes/today | Обходы на день UTC: id, name, date, status, objectIds, updatedAt |
 | POST /routes | id, name, date; 201 - создание, 200 - идентичный повтор, 409 - тот же идентификатор с другими данными |
+| GET /visits/{id} | Сохранённое посещение или 404, если посещение не найдено |
 | POST /visits | 201 - создание, 200 - идентичный повтор; другие данные дают 409; актуальные updatedAt и serverVersion |
 | POST /location/batch | inserted, existing, accepted; от 1 до 500 точек, атомарно |
 | GET /sync?since=… | cursor, serverTime, objects, routes, visits, locationPoints |

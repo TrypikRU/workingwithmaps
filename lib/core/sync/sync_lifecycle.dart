@@ -3,8 +3,9 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'sync_providers.dart';
 import '../database/database_provider.dart';
+import 'background_sync.dart';
+import 'sync_providers.dart';
 
 /// Только точка запуска приложения. Сам SyncEngine не знает о жизненном цикле Flutter.
 /// Таймер работает лишь в открытом приложении; сроки отправки остаются в SQLite.
@@ -22,6 +23,7 @@ class _SyncLifecycleState extends ConsumerState<SyncLifecycle>
   @override
   void initState() {
     super.initState();
+    unawaited(initializeBackgroundSync(ref.read(appDatabaseProvider)));
     WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted &&

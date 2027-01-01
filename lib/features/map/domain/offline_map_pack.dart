@@ -45,7 +45,7 @@ class OfflineMapPack {
     }
     final attribution = json['attribution'];
     if (attribution is! String ||
-        attribution.isEmpty ||
+        attribution.trim().isEmpty ||
         attribution.length > 300) {
       throw const FormatException('В пакете отсутствует атрибуция');
     }

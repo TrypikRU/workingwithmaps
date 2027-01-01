@@ -3,7 +3,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:workingwithmaps/features/map/data/map_tile_provider.dart';
@@ -93,6 +93,12 @@ void main() {
     () {
       final json = manifest();
       expect(
+        () => OfflineMapPack.parse(
+          utf8.encode(jsonEncode({...json, 'attribution': '   '})),
+        ),
+        throwsFormatException,
+      );
+      expect(
         OfflineMapPack.parse(utf8.encode(jsonEncode(json))).tiles,
         hasLength(40),
       );
@@ -174,12 +180,13 @@ void main() {
           );
           expect(online.requests, 1);
           restarted.offlineOnly = true;
-          provider.getImageWithCancelLoadingSupport(
+          final missing = provider.getImageWithCancelLoadingSupport(
             const TileCoordinates(0, 0, 3),
             options,
             Future.value(),
           );
-          expect(online.requests, 1); // Отсутствующий тайл не должен обращаться к сети в принудительном офлайн-режиме.
+          expect(online.requests, 1);
+          expect((missing as MemoryImage).bytes, TileProvider.transparentImage);
           final count = transport.requests;
           await expectLater(
             repo.download(

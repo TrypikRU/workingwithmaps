@@ -4746,10 +4746,11 @@ class $$TechnicalObjectsTableTableManager
                   getPrefetchedDataCallback: (items) async {
                     return [
                       if (routeObjectsRefs)
-                        await $_getPrefetchedData<
+                        await $_getPrefetchedDataByColumns<
                           TechnicalObjectRow,
                           $TechnicalObjectsTable,
-                          RouteObject
+                          RouteObject,
+                          $RouteObjectsTable
                         >(
                           currentTable: table,
                           referencedTable: $$TechnicalObjectsTableReferences
@@ -4760,17 +4761,16 @@ class $$TechnicalObjectsTableTableManager
                                 table,
                                 p0,
                               ).routeObjectsRefs,
-                          referencedItemsForCurrentItem:
-                              (item, referencedItems) => referencedItems.where(
-                                (e) => e.objectId == item.id,
-                              ),
+                          currentColumn: 'id',
+                          referencedColumn: 'object_id',
                           typedResults: items,
                         ),
                       if (visitsRefs)
-                        await $_getPrefetchedData<
+                        await $_getPrefetchedDataByColumns<
                           TechnicalObjectRow,
                           $TechnicalObjectsTable,
-                          Visit
+                          Visit,
+                          $VisitsTable
                         >(
                           currentTable: table,
                           referencedTable: $$TechnicalObjectsTableReferences
@@ -4781,10 +4781,8 @@ class $$TechnicalObjectsTableTableManager
                                 table,
                                 p0,
                               ).visitsRefs,
-                          referencedItemsForCurrentItem:
-                              (item, referencedItems) => referencedItems.where(
-                                (e) => e.objectId == item.id,
-                              ),
+                          currentColumn: 'id',
+                          referencedColumn: 'object_id',
                           typedResults: items,
                         ),
                     ];
@@ -5263,10 +5261,11 @@ class $$RoutesTableTableManager
                   getPrefetchedDataCallback: (items) async {
                     return [
                       if (routeObjectsRefs)
-                        await $_getPrefetchedData<
+                        await $_getPrefetchedDataByColumns<
                           RouteRow,
                           $RoutesTable,
-                          RouteObject
+                          RouteObject,
+                          $RouteObjectsTable
                         >(
                           currentTable: table,
                           referencedTable: $$RoutesTableReferences
@@ -5277,34 +5276,32 @@ class $$RoutesTableTableManager
                                 table,
                                 p0,
                               ).routeObjectsRefs,
-                          referencedItemsForCurrentItem:
-                              (item, referencedItems) => referencedItems.where(
-                                (e) => e.routeId == item.id,
-                              ),
+                          currentColumn: 'id',
+                          referencedColumn: 'route_id',
                           typedResults: items,
                         ),
                       if (visitsRefs)
-                        await $_getPrefetchedData<
+                        await $_getPrefetchedDataByColumns<
                           RouteRow,
                           $RoutesTable,
-                          Visit
+                          Visit,
+                          $VisitsTable
                         >(
                           currentTable: table,
                           referencedTable: $$RoutesTableReferences
                               ._visitsRefsTable(db),
                           managerFromTypedResult: (p0) =>
                               $$RoutesTableReferences(db, table, p0).visitsRefs,
-                          referencedItemsForCurrentItem:
-                              (item, referencedItems) => referencedItems.where(
-                                (e) => e.routeId == item.id,
-                              ),
+                          currentColumn: 'id',
+                          referencedColumn: 'route_id',
                           typedResults: items,
                         ),
                       if (locationPointsRefs)
-                        await $_getPrefetchedData<
+                        await $_getPrefetchedDataByColumns<
                           RouteRow,
                           $RoutesTable,
-                          LocationPoint
+                          LocationPoint,
+                          $LocationPointsTable
                         >(
                           currentTable: table,
                           referencedTable: $$RoutesTableReferences
@@ -5315,10 +5312,8 @@ class $$RoutesTableTableManager
                                 table,
                                 p0,
                               ).locationPointsRefs,
-                          referencedItemsForCurrentItem:
-                              (item, referencedItems) => referencedItems.where(
-                                (e) => e.routeId == item.id,
-                              ),
+                          currentColumn: 'id',
+                          referencedColumn: 'route_id',
                           typedResults: items,
                         ),
                     ];

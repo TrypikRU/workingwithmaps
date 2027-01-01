@@ -119,35 +119,31 @@ public static class ApiEndpoints
         await gate.Mutex.WaitAsync(ct);
         try
         {
-            if (!await db.Objects.AnyAsync(x => x.Id == request.ObjectId, ct)) return Invalid("Unknown objectId.");
+            var target = await db.Objects.SingleOrDefaultAsync(x => x.Id == request.ObjectId, ct);
+            if (target is null) return Invalid("Unknown objectId.");
             if (request.RouteId is not null && !await db.Routes.AnyAsync(x => x.Id == request.RouteId, ct)) return Invalid("Unknown routeId.");
             var visit = await db.Visits.SingleOrDefaultAsync(x => x.Id == request.Id, ct);
             // При потере ответа повторный POST возвращает прежний результат,
             // даже если клиент ещё не успел получить serverVersion.
-            if (visit is not null && Same(visit, request)) return Results.Ok(visit.ToDto());
-            if (visit is null && request.ServerVersion is not null)
-                return Conflict("Visit does not exist. Create with serverVersion=null.");
             if (visit is not null)
-                return Results.Problem(statusCode: 409, title: "Immutable visit conflict",
-                    extensions: new Dictionary<string, object?> { ["current"] = visit.ToDto() });
+                return Same(visit, request) ? Results.Ok(visit.ToDto())
+                    : Results.Problem(statusCode: 409, title: "Immutable visit conflict",
+                        extensions: new Dictionary<string, object?> { ["current"] = visit.ToDto() });
+            if (request.ServerVersion is not null)
+                return Conflict("Visit does not exist. Create with serverVersion=null.");
 
-            var created = visit is null;
-            visit ??= new Visit { Id = request.Id };
-            visit.ObjectId = request.ObjectId;
-            visit.RouteId = request.RouteId;
-            visit.Status = request.Status;
-            visit.Latitude = request.Latitude;
-            visit.Longitude = request.Longitude;
-            visit.Accuracy = request.Accuracy;
-            visit.CreatedAtTicks = request.CreatedAt.UtcTicks;
-            visit.UpdatedAtTicks = gate.NextTimestamp();
-            visit.ServerVersion++;
-            if (created) db.Visits.Add(visit);
+            visit = new Visit
+            {
+                Id = request.Id, ObjectId = request.ObjectId, RouteId = request.RouteId,
+                Status = request.Status, Latitude = request.Latitude, Longitude = request.Longitude,
+                Accuracy = request.Accuracy, CreatedAtTicks = request.CreatedAt.UtcTicks,
+                UpdatedAtTicks = gate.NextTimestamp(), ServerVersion = 1
+            };
+            db.Visits.Add(visit);
             // Посещение и статус объекта сохраняются одной транзакцией EF SaveChanges. Последующий
             // GET /objects не должен отменять завершённую отметку о посещении в мобильном приложении.
             if (request.Status == VisitStatus.Completed)
             {
-                var target = await db.Objects.SingleAsync(x => x.Id == request.ObjectId, ct);
                 target.Status = ObjectStatus.Visited;
                 target.ServerVersion++;
                 target.UpdatedAtTicks = visit.UpdatedAtTicks;
@@ -155,7 +151,7 @@ public static class ApiEndpoints
             try { await db.SaveChangesAsync(ct); }
             catch (DbUpdateConcurrencyException) { return Conflict("Visit was changed by another writer."); }
             gate.Commit(visit.UpdatedAtTicks);
-            return Results.Json(visit.ToDto(), statusCode: created ? 201 : 200);
+            return Results.Json(visit.ToDto(), statusCode: 201);
         }
         finally { gate.Mutex.Release(); }
     }

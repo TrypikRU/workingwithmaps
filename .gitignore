@@ -3,6 +3,16 @@
 *.log
 *.pyc
 *.swp
+*.tmp
+*.bak
+*~
+/.tmp/
+/tmp/
+.codex/
+.agents/
+.env
+.env.*
+!.env.example
 .DS_Store
 .atom/
 .build/
@@ -32,7 +42,6 @@ migrate_working_dir/
 .pub/
 /build/
 /coverage/
-/audit-flutter-test.log
 
 # Файлы символов для расшифровки стека вызовов
 app.*.symbols
@@ -51,7 +60,8 @@ app.*.map.json
 /backend/.tmp/
 /backend/**/bin/
 /backend/**/obj/
-/backend/**/Data/*.sqlite*
+/backend/**/*.sqlite
+/backend/**/*.sqlite-*
 
 # Временные результаты подготовки; готовый пакет карты можно хранить в Git.
 /tools/offline_maps/output/*

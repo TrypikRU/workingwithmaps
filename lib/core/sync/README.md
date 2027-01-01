@@ -138,11 +138,13 @@ AppLogger пишет структурированные события в dart:d
 Координаты, данные запросов, HTTP-заголовки и исходный DioException не выводятся.
 Получатель записей заменяем; его исключение не ломает синхронизацию.
 
+Для HTTP-теста запустите [API с отдельной тестовой базой](../../../backend/README.md#запуск)
+в другом терминале.
+
 ~~~powershell
 flutter analyze
 flutter test
-# Сервер должен работать с отдельной тестовой SQLite:
-flutter test test/integration/sync_backend_test.dart --dart-define=SYNC_TEST_URL=http://127.0.0.1:5081/
+flutter test test/integration/sync_backend_test.dart --dart-define=SYNC_TEST_URL=http://127.0.0.1:5080/
 ~~~
 
 Модульные и интеграционные тесты используют настоящие Drift/SQLite и подмену

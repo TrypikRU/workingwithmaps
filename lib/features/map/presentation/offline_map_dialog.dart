@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../domain/offline_map_pack.dart';
@@ -22,6 +22,7 @@ class OfflineMapDialog extends ConsumerWidget {
             Text(
               '${OfflineMapPack.expectedTiles().length} фрагментов карты в формате PNG · масштаб 13–16 · до 12 МиБ',
             ),
+            if (state.hasPack) Text(state.attribution),
             const Text(
               '${OfflineMapPack.south}–${OfflineMapPack.north} с. ш., '
               '${OfflineMapPack.west}–${OfflineMapPack.east} в. д.',

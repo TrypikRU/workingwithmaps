@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'dart:async';
 
@@ -293,7 +293,11 @@ class _ObjectsMapState extends State<ObjectsMap> {
                   child: Padding(
                     padding: const EdgeInsets.all(8),
                     child: Text(
-                      '© OpenStreetMap contributors',
+                      widget.tileAttribution.isEmpty
+                          ? '© OpenStreetMap contributors'
+                          : '© OpenStreetMap contributors · ${widget.tileAttribution}',
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
                         color: Colors.black87,
                         fontSize: 12,

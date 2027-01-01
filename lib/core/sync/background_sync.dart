@@ -50,9 +50,12 @@ void syncCallbackDispatcher() {
   );
 }
 
-Future<void> initializeBackgroundSync() async {
+Future<void> initializeBackgroundSync(AppDatabase database) async {
   if (!Platform.isAndroid) return;
   try {
+    // WorkManager может запустить задачу сразу после регистрации. Сначала
+    // даём основному соединению завершить создание схемы и начальную загрузку.
+    await database.customSelect('SELECT 1').getSingle();
     final scheduler = Workmanager();
     await scheduler.initialize(syncCallbackDispatcher);
     await scheduler.registerPeriodicTask(

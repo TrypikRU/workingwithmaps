@@ -238,9 +238,9 @@ JSON/PNG-пакет. Приложение проверяет полноту, ф�
 
 | Область | Технологии |
 | --- | --- |
-| Мобильное приложение | Flutter 3.47.5 / Dart 3.13.4, только Android |
+| Мобильное приложение | Flutter 3.50.4 / Dart 3.14.4, только Android |
 | Состояние и навигация | Riverpod, go_router |
-| Хранение и модели | Drift 2.35.0, SQLite, Freezed, json_serializable, build_runner |
+| Хранение и модели | Drift 2.36.0, SQLite, Freezed, json_serializable, build_runner |
 | Сеть и карты | Dio, flutter_map, OpenStreetMap, latlong2 |
 | Геолокация и фоновые задачи | geolocator, workmanager, Kotlin, MethodChannel, FusedLocationProviderClient |
 | Сервер | ASP.NET Core Web API, .NET 10, EF Core SQLite, Swagger |
@@ -267,7 +267,7 @@ JSON/PNG-пакет. Приложение проверяет полноту, ф�
 и обходы сохраняются локально. Для синхронизации нужен API на порту 5080,
 для первоначальной загрузки подложки - отдельный сервер пакета на порту 8090.
 
-Нужны Flutter 3.47.5 (Dart 3.13.4), Android SDK и JDK 17.
+Нужны Flutter 3.50.4 (Dart 3.14.4), Android SDK и JDK 17 или JBR 25 из Android Studio.
 Для API нужен .NET 10 SDK; для сервера пакета - Python 3,
 для smoke-тестов - PowerShell 7.5+. GPS требует устройства или эмулятора
 с Google Play Services / Google APIs.
@@ -298,16 +298,24 @@ flutter run --debug -d <android-device-id> --dart-define=API_BASE_URL=http://10.
 на карте или в списке. Имя пакета: workingwithmaps.
 Идентификатор Android: com.klochkov.workingwithmaps.
 
-Сборка использует AGP 9.0.1, Gradle 9.1 и встроенный Kotlin
-(android.builtInKotlin=true). Kotlin 2.3.20 объявлен с apply false для обновления
-компилятора относительно Kotlin 2.2.10 в AGP 9.0. Отдельный плагин Kotlin Android
-к приложению не применяется; android.newDsl=false сохраняет совместимость DSL.
+Сборка использует AGP 9.5.3, Gradle 9.9.4 и встроенную поддержку Kotlin.
+Версия компилятора Kotlin 2.4.21 задана в settings.gradle.kts с apply false.
+Плагин workmanager_android 0.10.10 работает без отдельного подключения KGP.
 
-Flutter 3.47.5 может предупреждать о KGP для workmanager_android 0.10.9:
-проверка ищет apply plugin регулярным выражением, включая условную ветку старых
-сборок. Со встроенным Kotlin эта ветка не выполняется. Не исправляйте это
-редактированием Pub Cache или отключением проверки зависимостей; после обновлений
-Flutter/WorkManager повторно проверяйте Android-сборку.
+Скрипты Gradle Wrapper и gradle-wrapper.jar хранятся в репозитории вместе
+с gradle-wrapper.properties. Обновляйте их вместе. На JBR 25 запуск через
+Wrapper использует разрешение на нативный доступ из манифеста JAR.
+
+Для Flutter 3.50.4 [скрипт совместимости](android/gradle/flutter-compat.settings.gradle.kts)
+готовит локальные копии Gradle-плагина Flutter и Android-модулей
+geolocator_android 5.3.1 и workmanager_android 0.10.10 в `android/.gradle/flutter-compat/`.
+В копиях исправлены создание зависимостей между проектами, получение
+ExecOperations и синтаксис присваивания в Groovy. SDK и кэш Pub не меняются.
+При смене версии Flutter используется штатный плагин, при обновлении пакета
+его модуль подключается напрямую. После обновлений проверьте из `android/`
+командой `./gradlew :app:assembleDebug :app:testDebugUnitTest --warning-mode fail`
+(в Windows используйте `.\gradlew.bat`). Когда исправления появятся у авторов,
+удалите соответствующие замены из скрипта.
 
 ### Сервер ASP.NET Core
 
@@ -443,8 +451,9 @@ HTTP-сценарии Flutter включаются явно через SYNC_TEST
 
 [GitHub Actions](.github/workflows/ci.yml) запускается для запросов на слияние,
 отправок в main/master/develop и вручную. Задача Flutter проверяет форматирование,
-генерацию кода, анализ, тесты и отладочный APK. Серверная задача восстанавливает
-зафиксированные зависимости, выполняет выпускную сборку и HTTP smoke-тесты.
+генерацию кода, анализ, тесты Flutter, сборку отладочного APK и тесты GPS-фильтра
+на Kotlin. Серверная задача восстанавливает зафиксированные зависимости,
+выполняет выпускную сборку и HTTP smoke-тесты.
 Развёртывания нет; HTTP-тесты Flutter запускаются отдельно.
 
 ## Архитектурные решения

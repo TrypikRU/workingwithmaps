@@ -4,37 +4,38 @@ publish_to: 'none'
 version: 1.0.0+1
 
 environment:
-  sdk: ^3.13.4
-  flutter: '>=3.47.5'
+  sdk: ^3.14.4
+  flutter: '>=3.50.4'
 
 dependencies:
   # go_router 18 подключает cupertino_ui, значкам которого нужен этот шрифт.
-  cupertino_icons: ^1.0.9
-  dio: ^5.11.1
+  cupertino_icons: ^2.0.0
+  dio: ^5.12.0
   # Версии библиотеки и генератора должны совпадать: новые исправления меняют предварительный API.
-  drift: 2.35.0
+  drift: 2.36.0
   drift_flutter: ^0.3.1
   flutter:
     sdk: flutter
-  flutter_map: ^8.3.2
-  flutter_riverpod: ^3.4.3
+  flutter_map: ^8.4.0
+  flutter_riverpod: ^3.5.0
   freezed_annotation: ^3.1.0
-  geolocator: ^14.0.3
-  go_router: ^18.0.1
+  geolocator: ^14.2.0
+  go_router: ^18.2.1
   json_annotation: ^4.12.0
   latlong2: ^0.10.1
-  path_provider: ^2.1.6
-  url_launcher: ^6.3.2
-  workmanager: ^0.10.10
+  material_ui: ^1.14.0
+  path_provider: ^2.1.7
+  url_launcher: ^6.3.3
+  workmanager: ^0.10.11
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
-  build_runner: ^2.16.1
-  freezed: ^4.0.2
-  json_serializable: ^6.11.2
-  drift_dev: 2.35.0
+  build_runner: ^2.17.2
+  freezed: ^4.0.3
+  json_serializable: ^6.15.2
+  drift_dev: 2.36.0
 
 flutter:
   uses-material-design: true

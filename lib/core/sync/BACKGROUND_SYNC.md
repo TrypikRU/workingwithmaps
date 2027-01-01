@@ -18,7 +18,9 @@ WorkManager отправляет только операции, уже попа�
 
 ## Регистрация и выполнение
 
-main() неблокирующе вызывает initializeBackgroundSync(). Планируется одна задача:
+При запуске SyncLifecycle вызывает initializeBackgroundSync() без блокировки
+интерфейса. Регистрация ждёт открытия основной БД и завершения миграций,
+поскольку Android может сразу запустить обработчик. Планируется одна задача:
 
 - имя: field-inspector-periodic-sync;
 - taskName: field_inspector.sync.v1;

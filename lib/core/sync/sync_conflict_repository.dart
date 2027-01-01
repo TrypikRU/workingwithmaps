@@ -33,6 +33,20 @@ class SyncConflictRepository {
       if (current.resolvedAt != null) {
         throw StateError('Конфликт уже разрешён.');
       }
+      // Два GET могут завершиться в обратном порядке.
+      final previous = current.serverPayload;
+      if (previous != null) {
+        final stored = validatedServerSnapshot(
+          current.entityType,
+          current.entityId,
+          jsonDecode(previous),
+        );
+        if (stored != null &&
+            (stored['serverVersion'] as int) >
+                (snapshot['serverVersion'] as int)) {
+          return;
+        }
+      }
       await (db.update(
         db.syncConflicts,
       )..where((c) => c.id.equals(conflict.id))).write(
@@ -135,11 +149,9 @@ class SyncConflictRepository {
             queue.any(
               (q) =>
                   q.id != row.queueId &&
-                  (q.payload != null || q.syncStatus == SyncStatus.syncing),
+                  (q.id < row.queueId || !isUnsentUpdate(q)),
             )) {
-          throw StateError(
-            'Очередь изменилась или содержит другой отправленный запрос.',
-          );
+          throw StateError('Очередь изменилась или содержит другую операцию.');
         }
         final now = DateTime.now().toUtc();
         if (row.entityType == 'object') {

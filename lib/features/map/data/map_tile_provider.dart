@@ -1,6 +1,4 @@
-import 'dart:convert';
-
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -19,11 +17,7 @@ class OfflineFirstTileProvider extends TileProvider {
           );
   final OfflineMapRepository repository;
   final TileProvider online;
-  static final emptyTile = MemoryImage(
-    base64Decode(
-      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=',
-    ),
-  );
+  static final emptyTile = MemoryImage(TileProvider.transparentImage);
   @override
   bool get supportsCancelLoading => true;
   @override

@@ -11,13 +11,14 @@ public sealed record ObjectPatchRequest(string Id, string Name, string Address, 
 public sealed record RouteDto(string Id, string Name, DateOnly Date, RouteStatus Status,
     string[] ObjectIds, DateTimeOffset UpdatedAt);
 public sealed record RegisterRouteRequest(string Id, string Name, DateOnly Date);
-public sealed record VisitRequest(string Id, string ObjectId, string? RouteId, VisitStatus Status,
-    double Latitude, double Longitude, double Accuracy, DateTimeOffset CreatedAt, long? ServerVersion);
+public sealed record VisitRequest(string Id, string ObjectId, VisitStatus Status,
+    double Latitude, double Longitude, double Accuracy, DateTimeOffset CreatedAt,
+    string? RouteId = null, long? ServerVersion = null);
 public sealed record VisitDto(string Id, string ObjectId, string? RouteId, VisitStatus Status,
     double Latitude, double Longitude, double Accuracy, DateTimeOffset CreatedAt,
     DateTimeOffset UpdatedAt, long ServerVersion);
 public sealed record LocationPointRequest(string Id, string RouteId, double Latitude,
-    double Longitude, double Accuracy, double? Speed, DateTimeOffset Timestamp);
+    double Longitude, double Accuracy, DateTimeOffset Timestamp, double? Speed = null);
 public sealed record LocationBatchRequest(List<LocationPointRequest>? Points);
 public sealed record LocationPointDto(string Id, string RouteId, double Latitude,
     double Longitude, double Accuracy, double? Speed, DateTimeOffset Timestamp, DateTimeOffset UpdatedAt);

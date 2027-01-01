@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/widgets/feature_placeholder.dart';
@@ -6,6 +6,7 @@ import '../../../core/location/location_controller.dart';
 import '../../objects/presentation/objects_providers.dart';
 import '../../objects/presentation/objects_refresh_button.dart';
 import '../data/map_tile_provider.dart';
+import '../domain/offline_map_pack.dart';
 import 'map_focus_provider.dart';
 import 'objects_map.dart';
 import 'location_status_panel.dart';
@@ -51,7 +52,9 @@ class MapScreen extends ConsumerWidget {
             if (offline.hasPack || offline.offlineOnly)
               Text(
                 offline.offlineOnly
-                    ? 'Только офлайн · Покровка · масштаб 13–16'
+                    ? offline.hasPack
+                          ? 'Только офлайн · ${OfflineMapPack.regionName} · масштаб ${OfflineMapPack.minZoom}–${OfflineMapPack.maxZoom}'
+                          : 'Только офлайн · регион ещё не скачан'
                     : 'Офлайн-регион сохранён · вне покрытия используется сеть',
               ),
             if (nearby != null)

@@ -1,11 +1,11 @@
 import 'dart:convert';
-import 'dart:math';
 
 import 'package:dio/dio.dart';
 import 'package:drift/drift.dart';
 
 import '../database/app_database.dart';
 import '../utils/app_logger.dart';
+import '../utils/local_id.dart';
 import 'retry_policy.dart';
 import 'sync_error.dart';
 import 'sync_status.dart';
@@ -130,9 +130,11 @@ class SyncProcessor {
       }
       if (ack == null ||
           ack['id'] != item.entityId ||
-          (['visit', 'object'].contains(item.entityType) &&
-              (ack['serverVersion'] is! int ||
-                  (ack['serverVersion'] as int) < 1))) {
+          !_validVersion(
+            item.entityType,
+            payload['serverVersion'],
+            ack['serverVersion'],
+          )) {
         throw const SyncException(
           SyncErrorKind.invalidResponse,
           'Missing or mismatched acknowledgement',
@@ -170,6 +172,14 @@ class SyncProcessor {
       });
       return false;
     }
+  }
+
+  // PATCH увеличивает версию. Повтор неизменяемого визита может вернуть прежнюю.
+  static bool _validVersion(String type, Object? base, Object? version) {
+    if (type != 'object' && type != 'visit') return true;
+    if (version is! int || version < 1) return false;
+    if (base is! int) return true;
+    return type == 'object' ? version > base : version >= base;
   }
 
   Future<SyncQueueData> _claim(SyncQueueData item) => database.transaction(
@@ -266,13 +276,7 @@ class SyncProcessor {
           );
         }
       }
-      final random = Random.secure();
-      final operationId =
-          item.operationId ??
-          List.generate(
-            16,
-            (_) => random.nextInt(256).toRadixString(16).padLeft(2, '0'),
-          ).join();
+      final operationId = item.operationId ?? localId();
       await (database.update(
         database.syncQueue,
       )..where((q) => q.id.equals(item.id))).write(

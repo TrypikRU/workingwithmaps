@@ -89,6 +89,28 @@ void main() {
     },
   );
 
+  for (final version in [3, 4]) {
+    test('PATCH ACK v$version cannot confirm an edit based on v4', () async {
+      await edit('Local');
+      dio.interceptors.add(
+        InterceptorsWrapper(
+          onResponse: (response, handler) {
+            response.data['serverVersion'] = version;
+            handler.next(response);
+          },
+        ),
+      );
+      expect((await engine().run()).failed, 1);
+      final item = await db.select(db.syncQueue).getSingle();
+      expect(jsonDecode(item.lastError!)['kind'], 'invalidResponse');
+      expect((await readSyncEntity(db, 'object', 'edit'))['serverVersion'], 4);
+      dio.interceptors.clear();
+      expect((await engine().run(retryFailed: true)).succeeded, 1);
+      expect(server.keys.last, item.operationId);
+      expect(server.applied, 1);
+    });
+  }
+
   test(
     'Claim rereads state when B coalesces after engine selected A',
     () async {
@@ -199,6 +221,44 @@ void main() {
       expect(server.applied, 0);
     },
   );
+
+  test('Conflict resolution preserves unrelated queued operations', () async {
+    await createConflict();
+    await db
+        .into(db.syncQueue)
+        .insert(
+          SyncQueueCompanion.insert(
+            entityType: 'object',
+            entityId: 'edit',
+            operation: 'delete',
+          ),
+        );
+    final review = await conflict();
+    for (final strategy in ConflictResolution.values) {
+      await expectLater(
+        conflicts().resolve(review, strategy),
+        throwsStateError,
+      );
+    }
+    expect(await db.select(db.syncQueue).get(), hasLength(2));
+    expect((await conflict()).resolvedAt, isNull);
+  });
+
+  test('Late conflict refresh cannot replace a newer snapshot', () async {
+    await createConflict();
+    final review = await conflict();
+    final repo = SyncConflictRepository(
+      db,
+      remote: () => SyncConflictRemoteDataSource(dio),
+    );
+    remote(7, 'Newest');
+    await repo.refreshServer(review);
+    remote(6, 'Older');
+    await repo.refreshServer(review);
+    expect((await conflict()).serverVersion, 7);
+    await repo.resolve(await conflict(), ConflictResolution.acceptServer);
+    expect((await readSyncEntity(db, 'object', 'edit'))['name'], 'Newest');
+  });
 
   test(
     'Stale dialog and duplicate resolution cannot discard subsequent edits',

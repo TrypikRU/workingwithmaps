@@ -1,11 +1,10 @@
-import 'dart:math';
-
 import 'package:drift/drift.dart';
 
 import '../../../core/database/app_database.dart';
 import '../../../core/geometry/geo_point.dart';
 import '../../../core/location/location_service.dart';
 import '../../../core/sync/sync_status.dart';
+import '../../../core/utils/local_id.dart';
 import '../../objects/domain/technical_object.dart';
 import '../../route/domain/route_status.dart';
 import '../domain/check_in_policy.dart';
@@ -38,11 +37,7 @@ class VisitsRepository {
               ..limit(1))
             .getSingleOrNull();
     // 128 случайных бит: локальный идентификатор не требует сервера и сохраняется при повторах.
-    final random = Random.secure();
-    final id = List.generate(
-      16,
-      (_) => random.nextInt(256).toRadixString(16).padLeft(2, '0'),
-    ).join();
+    final id = localId();
     await _database
         .into(_database.visits)
         .insert(

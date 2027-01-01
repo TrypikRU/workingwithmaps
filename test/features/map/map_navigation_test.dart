@@ -4,7 +4,7 @@ import '../../support/fake_location_service.dart';
 
 import 'package:workingwithmaps/core/location/location_controller.dart';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -13,6 +13,9 @@ import 'package:workingwithmaps/app/app.dart';
 import 'package:workingwithmaps/app/router/app_router.dart';
 import 'package:workingwithmaps/core/database/database_provider.dart';
 import 'package:workingwithmaps/features/map/data/map_tile_provider.dart';
+import 'package:workingwithmaps/features/map/data/offline_map_providers.dart';
+import 'package:workingwithmaps/features/map/domain/offline_map_pack.dart';
+import 'package:workingwithmaps/features/map/presentation/offline_map_controller.dart';
 import 'package:workingwithmaps/features/objects/data/demo_objects.dart';
 import 'package:workingwithmaps/features/objects/domain/technical_object.dart';
 import 'package:workingwithmaps/features/objects/presentation/object_labels.dart';
@@ -54,6 +57,31 @@ void expectFocused(WidgetTester tester, TechnicalObject object) {
 }
 
 void main() {
+  testWidgets('Offline banner and credits reflect the installed pack', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(FlutterMap)),
+      listen: false,
+    );
+    final offline = container.read(offlineMapControllerProvider.notifier);
+    offline.setOfflineOnly(true);
+    await tester.pumpAndSettle();
+    expect(find.text('Только офлайн · регион ещё не скачан'), findsOneWidget);
+
+    container.read(offlineMapRepositoryProvider).pack = OfflineMapPack(
+      const {},
+      'Test map provider',
+    );
+    offline.refreshTiles();
+    await tester.pumpAndSettle();
+    expect(find.textContaining(OfflineMapPack.regionName), findsOneWidget);
+    expect(find.textContaining('Test map provider'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpAndSettle();
+  });
+
   testWidgets('Markers open details; focus and region reset work repeatedly', (
     tester,
   ) async {

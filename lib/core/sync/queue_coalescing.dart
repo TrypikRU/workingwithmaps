@@ -4,6 +4,17 @@ import '../database/app_database.dart';
 import '../utils/app_logger.dart';
 import 'sync_status.dart';
 
+bool isUnsentUpdate(SyncQueueData item) =>
+    item.syncStatus == SyncStatus.pending &&
+    item.payload == null &&
+    item.operationId == null &&
+    item.attemptCount == 0 &&
+    switch (item.entityType) {
+      'object' => ['upsert', 'patch', 'update'].contains(item.operation),
+      'visit' => item.operation == 'upsert',
+      _ => false,
+    };
+
 /// Вызывается внутри транзакции изменения объекта. Только неотправленный хвост
 /// можно заменить: превышение времени или захват означает, что сервер уже мог принять запрос.
 Future<void> enqueueObjectUpdate(
@@ -20,18 +31,7 @@ Future<void> enqueueObjectUpdate(
           .get();
   // Объединяем только непрерывный хвост этой сущности. Иначе новая правка
   // могла бы переместиться перед удалением или уже зафиксированным запросом.
-  final unsent = queued
-      .takeWhile(
-        (q) =>
-            ['upsert', 'patch', 'update'].contains(q.operation) &&
-            q.syncStatus == SyncStatus.pending &&
-            q.payload == null &&
-            q.operationId == null &&
-            q.attemptCount == 0,
-      )
-      .toList()
-      .reversed
-      .toList();
+  final unsent = queued.takeWhile(isUnsentUpdate).toList().reversed.toList();
   if (unsent.isNotEmpty) {
     // Сохраняем прежний идентификатор очереди, чтобы граница запущенного прохода не исключила
     // выбранную операцию. Актуальное состояние фиксируется при захвате.

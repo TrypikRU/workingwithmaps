@@ -33,7 +33,7 @@ jobs:
       # Версии Flutter/Dart SDK в CI должны совпадать с локальными.
       - uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.47.5'
+          flutter-version: '3.50.4'
           channel: stable
           cache: true
 
@@ -60,6 +60,10 @@ jobs:
           mkdir -p "$HOME/.gradle"
           printf '%s\n' 'org.gradle.jvmargs=-Xmx4G -XX:MaxMetaspaceSize=1G -XX:ReservedCodeCacheSize=256m' >> "$HOME/.gradle/gradle.properties"
           flutter build apk --debug
+
+      - name: Check Gradle deprecations and test Android GPS filter
+        working-directory: android
+        run: bash gradlew :app:assembleDebug :app:testDebugUnitTest --warning-mode fail
 
   backend:
     name: ASP.NET Core / build and API tests

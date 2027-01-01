@@ -99,13 +99,15 @@ sync.conflict.resolved и события захвата, подтвержден�
 
 ## Проверки
 
+Для двух последних команд запустите [API с отдельной тестовой базой](../../../backend/README.md#запуск)
+в другом терминале.
+
 ~~~powershell
 flutter test test/core/sync/sync_conflict_test.dart
 flutter test test/features/sync/sync_conflict_dialog_test.dart
 flutter test test/drift
-# С отдельно запущенным тестовым сервером:
-flutter test test/integration --dart-define=SYNC_TEST_URL=http://127.0.0.1:5096/
-./backend/scripts/Smoke-Test.ps1 -BaseUrl http://127.0.0.1:5096
+flutter test test/integration --dart-define=SYNC_TEST_URL=http://127.0.0.1:5080/
+pwsh -File backend/scripts/Smoke-Test.ps1 -BaseUrl http://127.0.0.1:5080
 ~~~
 
 Модульные тесты проверяют 4→5/409, обе стратегии объекта, запрет перезаписи
